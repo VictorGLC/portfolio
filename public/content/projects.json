@@ -1,0 +1,58 @@
+[
+  {
+    "id": "sigah-phd",
+    "title": "SIGAH e SIGAH-PHD",
+    "category": "Desenvolvimento Full Stack",
+    "description": "Sistemas em produção na UEM para geração automática de grades escolares e distribuição de turmas entre docentes, com geração de relatórios, métricas e PDFs.",
+    "technologies": ["Java", "Spring Boot", "React", "Thymeleaf", "PostgreSQL"],
+    "media": null,
+    "links": [
+      { "label": "SIGAH", "url": "https://www.sigah.uem.br" },
+      { "label": "SIGAH-PHD", "url": "https://sigah-phd.uem.br" }
+    ]
+  },
+  {
+    "id": "rd-pattern-analysis",
+    "title": "Padrões de reação–difusão",
+    "category": "Trabalho de conclusão de curso",
+"description": "Estudo de padrões visuais gerados por sistemas de reação–difusão, utilizando redes neurais convolucionais para identificar características, analisar semelhanças e agrupar automaticamente diferentes tipos de texturas.",    "media": null,
+    "links": [
+      { "label": "Repositório", "url": "https://github.com/VictorGLC/rd-pattern-analysis" }
+    ]
+  },
+  {
+    "id": "pet-informatica",
+    "title": "Site do PET-Informática",
+    "category": "Desenvolvimento Web",
+    "description": "Portal do grupo PET-Informática da UEM com gestão de eventos, avaliação de cursos e registro de presença por QR code.",
+    "technologies": ["Next.js", "FastAPI", "TypeScript"],
+    "media": null,
+    "links": [
+      { "label": "Site", "url": "https://www.petinfouem.com.br" }
+    ]
+  },
+  {
+    "id": "conecta-pet",
+    "title": "ConectaPET",
+    "category": "Desenvolvimento Web",
+"description": "Landing page oficial do ConectaPET, evento acadêmico promovido pelo Conectadas e pelo PET-Informática da UEM, com foco em performance e deploy automatizado.",    "technologies": ["React", "Vite", "GitHub Actions"],
+    "media": null,
+    "links": [
+      { "label": "Site", "url": "https://www.conectapetuem.com.br/" },
+      { "label": "Repositório", "url": "https://github.com/pet-informatica-uem/conecta-pet" }
+    ]
+  },
+  {
+    "id": "recepcao-calouros",
+    "title": "Recepção de Calouros (2025–2026)",
+    "category": "Desenvolvimento Web",
+    "description": "Sites desenvolvidos para recepção e integração dos novos estudantes do Departamento de Informática da UEM.",
+    "technologies": ["React", "TypeScript"],
+    "media": null,
+    "links": [
+      { "label": "Site 2026", "url": "https://recepcao-calouros-2026.vercel.app/" },
+      { "label": "Site 2025", "url": "https://recepcao-calouros-2025.vercel.app/" },
+      { "label": "Repositório 2026", "url": "https://github.com/pet-informatica-uem/recepcao-calouros-2026" }
+    ]
+  }
+]

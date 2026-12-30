@@ -1,0 +1,31 @@
+{
+  "photos": [
+    {
+      "src": "/media/gallery/garca.webp",
+      "alt": "Garça branca entre carpas em um lago verde"
+    },
+    {
+      "src": "/media/gallery/janela.webp",
+      "alt": "Reflexo do céu azul e de galhos vermelhos em uma janela"
+    },
+    {
+      "src": "/media/gallery/planta.webp",
+      "alt": "Folhagem magenta sobre fundo escuro"
+    }
+  ],
+  "negatives": [
+    {
+      "src": "/media/gallery/arvore.webp",
+      "alt": "Árvores vermelhas contra o céu azul"
+    },
+    {
+      "src": "/media/gallery/lua.webp",
+      "alt": "Lua no céu escuro acima de telhados",
+      "cropY": 0
+    },
+    {
+      "src": "/media/gallery/quiosque.webp",
+      "alt": "Quiosque de madeira cercado por árvores vermelhas"
+    }
+  ]
+}

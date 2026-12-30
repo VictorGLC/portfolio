@@ -1,0 +1,23 @@
+{
+  "name": "Victor Costa",
+  "intro": "Estudo Ciência da Computação na UEM.",
+  "education": "Universidade Estadual de Maringá",
+  "interests": [
+    "Desenvolvimento web",
+    "Visão computacional",
+    "Inteligência artificial",
+    "Processamento de imagens",
+    "Simulações"
+  ],
+  "photos": [],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/VictorGLC"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/victorglcosta"
+    }
+  ]
+}

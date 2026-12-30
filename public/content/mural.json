@@ -1,0 +1,64 @@
+[
+  {
+    "id": "eu",
+    "type": "polaroid",
+    "position": { "x": 0.21, "y": 0.26 },
+    "rotation": -4.2,
+    "image": {
+      "src": "/media/about/eu.webp",
+      "alt": "Retrato de Victor Costa ao ar livre sob céu azul"
+    },
+    "content": "Victor Costa — graduando em Ciência da Computação na UEM.",
+    "caption": "Eu :)"
+  },
+  {
+    "id": "sobre",
+    "type": "note",
+    "position": { "x": 0.50, "y": 0.30 },
+    "rotation": 2.8,
+    "image": null,
+    "content": {
+      "title": "Sobre mim",
+"text": "Olá! Sou o Victor, graduando em Ciência da Computação na UEM. Durante a graduação, trabalhei com desenvolvimento web e pesquisa em visão computacional. Tenho interesse em desenvolvimento web, inteligência artificial e tudo que envolve processamento e análise de imagens. Também gosto de explorar a programação criativa e, de vez em quando, tirar algumas fotos.",      "links": [
+        { "label": "GitHub", "url": "https://github.com/VictorGLC" },
+        { "label": "LinkedIn", "url": "https://www.linkedin.com/in/victorglcosta" }
+      ]
+    }
+  },
+  {
+    "id": "pet",
+    "type": "polaroid",
+    "position": { "x": 0.22, "y": 0.74 },
+    "rotation": 2.5,
+    "image": {
+      "src": "/media/about/pet.webp",
+      "alt": "Integrantes do PET-Informática da UEM no SulPET"
+    },
+    "content": "Participação com o PET-Informática da UEM no SulPET.",
+    "caption": "PET-Info no SulPET!"
+  },
+  {
+    "id": "capacitacao",
+    "type": "polaroid",
+    "position": { "x": 0.50, "y": 0.71 },
+    "rotation": -2.4,
+    "image": {
+      "src": "/media/about/capacitacao.webp",
+      "alt": "Victor ministrando capacitação de linguagem C no PET-Informática da UEM"
+    },
+    "content": "Capacitação de C e oficinas realizadas no PET-Informática da UEM.",
+    "caption": "Capacitação de C 2026"
+  },
+  {
+    "id": "curriculo",
+    "type": "resume",
+    "position": { "x": 0.79, "y": 0.50 },
+    "rotation": 1.6,
+    "image": null,
+    "content": {
+      "title": "Currículo — Victor Gabriel Leite da Costa",
+      "markdownUrl": "/content/curriculo.md",
+      "pdfUrl": "/curriculo.pdf"
+    }
+  }
+]

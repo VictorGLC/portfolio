@@ -1,0 +1,44 @@
+{
+  "name": "victor-costa-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "resume:pdf": "node src/build-resume-pdf.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "format": "prettier --write src tests vite.config.ts eslint.config.js",
+    "format:check": "prettier --check src tests vite.config.ts eslint.config.js",
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "npm run build && node tests/e2e/smoke.mjs && node tests/e2e/photo-review.mjs --test && node tests/e2e/navigation.mjs",
+    "test": "npm run test:unit && npm run test:e2e"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.0",
+    "@react-three/fiber": "^9.4.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "three": "~0.181.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "~0.181.0",
+    "eslint": "9.39.5",
+    "marked": "^18.4.5",
+    "playwright": "^1.57.0",
+    "prettier": "3.9.8",
+    "prettier-plugin-tailwindcss": "0.7.4",
+    "tailwindcss": "4.3.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "8.70.0",
+    "vite": "^7.3.0",
+    "vitest": "3.2.7"
+  }
+}
