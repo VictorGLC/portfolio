@@ -94,24 +94,28 @@ function Room(props: RoomProps) {
   const scene = useRoomModel(onProgress)
   const size = useThree((state) => state.size)
   const anchors = useMemo(() => sectionAnchors(scene), [scene])
-  const prints = useMemo(() => dryingLine(scene, data.gallery), [scene, data.gallery])
+  const line = useMemo(() => {
+    if (!data.gallery) return null
+    const prints = dryingLine(scene, data.gallery)
+    return prints.length === 4 ? { prints, gallery: data.gallery } : null
+  }, [scene, data.gallery])
   const targets = sectionTargets(anchors, size)
   const { active, home, exitSection, inspectedId, openInspect, closeInspect } = useRoomNavigation(
     props,
     targets,
   )
-  const markGalleryReady = useGalleryReady(prints.length === 4, onGalleryReady)
+  const markGalleryReady = useGalleryReady(Boolean(line), onGalleryReady)
   useRenderMetrics()
 
   return (
     <>
       <primitive object={scene} />
-      {prints.length === 4 && (
+      {line && (
         <Gallery
           scene={scene}
-          prints={prints}
+          prints={line.prints}
           onReady={markGalleryReady}
-          gallery={data.gallery}
+          gallery={line.gallery}
           active={active === 'gallery'}
           zoom={targets.gallery.zoom}
           selected={current === 'gallery' ? inspectedId : null}
@@ -136,25 +140,27 @@ function Room(props: RoomProps) {
       {home && (
         <SceneTargets
           targets={targets}
-          keys={prints.length ? SECTION_KEYS : FIXED_TARGETS}
+          keys={line ? SECTION_KEYS : FIXED_TARGETS}
           view={view}
           onSelect={setCurrent}
           onHover={props.onHover}
         />
       )}
 
-      <Terminal
-        scene={scene}
-        projects={data.projects}
-        selected={current === 'projects' ? selected : null}
-        select={select}
-        active={active === 'projects'}
-        zoom={targets.projects.zoom}
-        onExit={exitSection}
-        low={LOW_QUALITY}
-      />
+      {data.projects.length > 0 && (
+        <Terminal
+          scene={scene}
+          projects={data.projects}
+          selected={current === 'projects' ? selected : null}
+          select={select}
+          active={active === 'projects'}
+          zoom={targets.projects.zoom}
+          onExit={exitSection}
+          low={LOW_QUALITY}
+        />
+      )}
 
-      {active === 'about' && (
+      {active === 'about' && data.about && (
         <Html center position={targets.about.pos} style={{ pointerEvents: 'none' }}>
           <article className="sr-only" aria-label="Sobre Mim">
             <h1>{data.about.name}</h1>

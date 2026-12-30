@@ -65,11 +65,63 @@ async function failureTest() {
   await page.close()
 }
 
+async function touchTest() {
+  const page = await browser.newPage({ ...options, hasTouch: true, isMobile: true })
+  await page.goto('/')
+  await page.locator('#gallery path').waitFor()
+  await page.locator('#preloader').waitFor({ state: 'hidden' })
+  // No tablet, a foto da direita ultrapassa o retângulo central do varal.
+  const point = await page.locator('#gallery path').evaluate((path) => {
+    const box = path.getBoundingClientRect()
+    const button = path.closest('button').getBoundingClientRect()
+    const toLocal = path.getScreenCTM().inverse()
+    for (let x = Math.floor(box.right) - 4; x > button.right + 4; x--) {
+      for (let y = Math.ceil(box.top); y < box.bottom; y++) {
+        if (path.isPointInFill(new DOMPoint(x, y).matrixTransform(toLocal))) return { x, y }
+      }
+    }
+  })
+  assert(point, 'Esperava uma parte da silhueta além do botão')
+  await page.touchscreen.tap(point.x, point.y)
+  await page.locator('#gallery-film').waitFor()
+  await page.close()
+}
+
+async function isolatedContentTest() {
+  const page = await browser.newPage(options)
+  await page.route('**/content/gallery.json', (route) => route.fulfill({ json: { photos: [] } }))
+  await page.goto('/gallery')
+  await page.getByRole('alert').waitFor()
+  await page.locator('#back').click()
+  await page.locator('#about').click()
+  await page.locator('#mural-item-eu').waitFor()
+  assert.equal(await page.getByRole('alert').count(), 0)
+  await page.route('**/content/mural.json', (route) => route.abort())
+  await page.reload()
+  await page.locator('.note').waitFor()
+  await page.locator('#back').click()
+  await page.locator('#projects').click()
+  await page.getByRole('navigation', { name: 'Lista de projetos' }).waitFor()
+  assert.equal(await page.getByRole('alert').count(), 0)
+  await page.unroute('**/content/gallery.json')
+  await page.route('**/content/projects.json', (route) => route.fulfill({ body: '[' }))
+  await page.reload()
+  await page.getByRole('alert').waitFor()
+  await page.locator('#back').click()
+  await page.locator('#gallery').click()
+  await page.locator('#gallery-film').waitFor()
+  await page.close()
+}
+
 try {
   await historyTest()
   console.log('Histórico, recarga, qualidade baixa e troca de orientação OK')
   await failureTest()
   console.log('Falhas de GLB e conteúdo OK')
+  await touchTest()
+  console.log('Toque na extremidade do varal OK')
+  await isolatedContentTest()
+  console.log('Falhas independentes de conteúdo OK')
 } finally {
   await browser.close()
   await server.close()

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { content, type Data } from '../content'
+import { content, type Data, type Key } from '../content'
 import { useNavigation } from './navigation/useNavigation'
 import { Header } from './layout/Header'
 import { Footer } from './layout/Footer'
@@ -12,16 +12,21 @@ const ASSET_TIMEOUT_MS = 3000
 
 function usePortfolioContent() {
   const [data, setData] = useState<Data>()
-  const [error, setError] = useState(false)
 
   useEffect(() => {
-    content()
-      .then(setData)
-      .catch(() => setError(true))
+    content().then(setData)
   }, [])
 
-  const links = data?.about.links.filter((link) => link.url.startsWith('https://')) ?? []
-  return { data, error, links }
+  const links = data?.about?.links.filter((link) => link.url.startsWith('https://')) ?? []
+  return { data, links }
+}
+
+function sectionError(data: Data | undefined, current: Key | null, fallback: boolean) {
+  if (!data) return null
+  if (current === 'projects' && !data.projects.length) return 'Não foi possível carregar os projetos.'
+  if (current === 'gallery' && !data.gallery) return 'Não foi possível carregar a galeria.'
+  if (current === 'about' && fallback && !data.about) return 'Não foi possível carregar a apresentação.'
+  return null
 }
 
 /** Agrega o progresso real do conteúdo, do GLB e das texturas dinâmicas da sala. */
@@ -63,7 +68,7 @@ function useStartupState(hasData: boolean) {
   }
 }
 
-function StagePoster({ hidden, error }: { hidden: boolean; error: boolean }) {
+function StagePoster({ hidden, error }: { hidden: boolean; error: string | null }) {
   return (
     <>
       <img
@@ -74,8 +79,8 @@ function StagePoster({ hidden, error }: { hidden: boolean; error: boolean }) {
         src="/media/room/diorama.webp?layout=mural-1"
       />
       {error && (
-        <p role="alert" className="stage-layer grid place-items-center text-center">
-          Não foi possível carregar o conteúdo.
+        <p role="alert" className="absolute inset-0 z-10 grid place-items-center bg-background/90 p-4 text-center">
+          {error}
         </p>
       )}
     </>
@@ -83,16 +88,18 @@ function StagePoster({ hidden, error }: { hidden: boolean; error: boolean }) {
 }
 
 export function App() {
-  const { data, error, links } = usePortfolioContent()
+  const { data, links } = usePortfolioContent()
   const navigation = useNavigation()
   const { current, selected, select, navigate } = navigation
   const initialHome = useRef(!current).current
   const startup = useStartupState(Boolean(data))
   const [webglFailed, setWebglFailed] = useState(false)
+  const fallback = webglFailed || (current === 'about' && data?.mural.length === 0)
+  const error = sectionError(data, current, fallback)
 
   return (
     <>
-      <Preloader progress={startup.progress} ready={startup.complete} active={!webglFailed && !error} />
+      <Preloader progress={startup.progress} ready={startup.complete} active={!webglFailed} />
       <main className="grid h-dvh grid-rows-[auto_minmax(0,1fr)_clamp(44px,7vh,60px)] bg-background [@media(max-height:420px)]:grid-rows-[auto_minmax(0,1fr)_40px]">
         <Header navigation={navigation} links={links} showGallery={!webglFailed} />
         <section
@@ -119,7 +126,7 @@ export function App() {
             </Guard>
           )}
 
-          {webglFailed && (
+          {fallback && !error && (
             <FallbackStage
               data={data}
               selected={selected}

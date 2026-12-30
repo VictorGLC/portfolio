@@ -62,7 +62,9 @@ function useCaptionTexture(caption: string | undefined, width: number, maxAnisot
       invalidate()
     }
     build()
-    document.fonts?.ready.then(build)
+    document.fonts?.load('500 46px "Caveat"', caption).then(build, () => {
+      // A textura inicial já usa a fonte de reserva se a Caveat falhar.
+    })
     return () => {
       active = false
       current?.dispose()

@@ -47,13 +47,13 @@ export function FallbackStage({
   const about = data.about
   return (
     <div className="fallback-modal absolute inset-0 z-[6] grid place-items-center bg-background/82 p-[16px]">
-      {current === 'gallery' ? (
+      {current === 'gallery' && data.gallery ? (
         <figure className="line-still flex gap-[2vw] [&_img]:h-[30vw] [&_img]:w-[27vw] [&_img]:object-cover">
           {data.gallery.photos.map((photo) => (
             <img key={photo.src} src={photo.src} alt={photo.alt} />
           ))}
         </figure>
-      ) : current === 'about' ? (
+      ) : current === 'about' && about ? (
         <article
           className="note grid max-w-[440px] gap-[10px] border border-solid border-line bg-surface p-[20px]"
           aria-label="Sobre Mim"
@@ -67,7 +67,10 @@ export function FallbackStage({
           </div>
         </article>
       ) : (
-        <FallbackProjects projects={data.projects} selected={selected} select={select} />
+        current === 'projects' &&
+        data.projects.length > 0 && (
+          <FallbackProjects projects={data.projects} selected={selected} select={select} />
+        )
       )}
     </div>
   )

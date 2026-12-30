@@ -81,7 +81,8 @@ export function SceneTargets<K extends string>({ targets, keys, view, onSelect, 
   return keys.map((key) => {
     const { pos, label, hitArea } = targets[key]
     return (
-      <Html key={key} center position={pos}>
+      // A ordem dos alvos mantém o mural acima da margem de toque do CRT em telas estreitas.
+      <Html key={key} center position={pos} zIndexRange={[1, 1]}>
         <button
           className={'target ' + key}
           id={key}

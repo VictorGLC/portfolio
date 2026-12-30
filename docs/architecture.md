@@ -10,15 +10,15 @@ A aplicação estática usa React e TypeScript. O navegador lê o conteúdo na a
 | `scene/` | Câmera ortográfica, gestos, projeção, GLB e métricas. Recebe alvos e callbacks. Não importa funcionalidades. |
 | `features/` | `projects` controla o CRT, `about` o mural e `gallery` o varal. Mural e varal compartilham o contrato de `inspection`. |
 | `shared/` | Elementos com uso em mais de um domínio, como os ícones, sem conhecimento de rotas ou regras da exposição. |
-| `content/` | Leitura dos JSON, tipos e validações. A galeria e o mural usam esquemas Zod. Projetos e perfil têm verificações básicas de presença. |
+| `content/` | Leitura dos quatro JSON, validação independente com Zod e tipos derivados dos esquemas. |
 | `styles/` | Tema Tailwind e CSS para o comportamento global, contornos SVG, perfurações do filme e tipografia do currículo. |
 
 O ESLint restringe importações de `app` e `features` pela infraestrutura. A composição de controles e peças segue o uso real. Para adicionar um destino, defina a rota em `app/navigation`, conecte a geometria em `sectionTargets` e monte o conteúdo em `PortfolioScene`.
 
 ## Abertura e navegação
 
-1. `main.tsx` monta `App`. O pôster e o menu estão disponíveis enquanto os JSON carregam. O navegador revalida as requisições com `cache: 'no-cache'`.
-2. `PortfolioScene` entra por `lazy`. O Fiber decodifica o modelo Meshopt com texturas KTX2. O primeiro quadro libera a troca do pôster pela cena. Em falha da cena, `Guard` ativa a interface HTML sobre o pôster. Uma falha nos dados exibe um aviso.
+1. `main.tsx` monta `App`. A tela de carregamento bloqueia a interação enquanto o laboratório é preparado. O navegador revalida os JSON em paralelo com `cache: 'no-cache'`. `Promise.allSettled` preserva os resultados válidos. Se o mural falhar, a seção usa o perfil em HTML quando disponível.
+2. `PortfolioScene` entra por `lazy`. O Fiber decodifica o modelo Meshopt com texturas KTX2. Após o primeiro quadro, a abertura aguarda o mural e o varal por até três segundos. Se a cena falhar, `Guard` libera a interface HTML sobre o pôster. Avisos de conteúdo aparecem na seção afetada.
 3. O menu, os atalhos e as silhuetas enviam a mesma chave a `useNavigation`. O caminho identifica a seção. `history.state.project` e `history.state.inspect` preservam detalhes dentro dela. `useInspectionHistory` consome Escape antes do atalho global enquanto uma peça está aberta.
 4. `useCameraFlight` interpola posição, alvo e zoom a partir do progresso atual. O enquadramento também define o limite do clique externo nas superfícies frontais. O CRT usa interseção com o vidro e converte UVs em coordenadas de tela.
 

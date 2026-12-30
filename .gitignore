@@ -5,7 +5,6 @@ Thumbs.db
 *.log
 *.blend1
 
-# Produção 3D local, laboratório e instruções locais de assistente
-AGENTS.md
+# Produção 3D local e laboratório
 blender/
 lab/
