@@ -2,15 +2,17 @@ import { useRef, useSyncExternalStore } from 'react'
 import type { Key } from '../../content'
 import { sections } from '../navigation/routes'
 
+export type HoverTarget = Key | 'turntable' | 'records'
+
 export type HoverChannel = {
-  set: (key: Key | null) => void
+  set: (key: HoverTarget | null) => void
   subscribe: (listener: () => void) => () => void
-  get: () => Key | null
+  get: () => HoverTarget | null
 }
 
 /** Canal leve fora do Canvas para atualizar a dica sem redesenhar o WebGL. */
 export function createHoverChannel(): HoverChannel {
-  let current: Key | null = null
+  let current: HoverTarget | null = null
   const listeners = new Set<() => void>()
   return {
     set(key) {
@@ -26,10 +28,11 @@ export function createHoverChannel(): HoverChannel {
   }
 }
 
-const LABELS = Object.fromEntries(sections.map((section) => [section.key, section.label])) as Record<
-  Key,
-  string
->
+const LABELS = {
+  ...Object.fromEntries(sections.map((section) => [section.key, section.label])),
+  turntable: 'Toca-discos',
+  records: 'Trocar disco',
+} as Record<HoverTarget, string>
 
 export function StagePlaque({ channel, visible }: { channel: HoverChannel; visible: boolean }) {
   const hovered = useSyncExternalStore(channel.subscribe, channel.get)

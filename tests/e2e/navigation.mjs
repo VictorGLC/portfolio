@@ -66,11 +66,45 @@ async function failureTest() {
 }
 
 async function touchTest() {
-  const page = await browser.newPage({ ...options, hasTouch: true, isMobile: true })
+  const page = await browser.newPage({
+    ...options,
+    viewport: { width: 320, height: 800 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   await page.locator('#gallery path').waitFor()
   await page.locator('#preloader').waitFor({ state: 'hidden' })
-  // No tablet, a foto da direita ultrapassa o retângulo central do varal.
+  const deck = page.locator('#turntable')
+  const records = page.locator('#records')
+  const deckBox = await deck.boundingBox()
+  const recordsBox = await records.boundingBox()
+  assert(deckBox.width >= 44 && deckBox.height >= 44, 'Área mínima de toque do toca-discos')
+  assert(recordsBox.width >= 44 && recordsBox.height >= 44, 'Área mínima de toque dos discos')
+  const recordsPath = await page.locator('#records path').getAttribute('d')
+  assert(recordsPath && recordsPath.length > 20, 'Silhueta SVG das capas de vinil gerada')
+
+  await deck.tap()
+  await page.locator('#turntable[aria-pressed="true"]').waitFor()
+  assert.equal(new URL(page.url()).pathname, '/')
+  await deck.press('Enter')
+  await page.locator('#turntable[aria-pressed="false"]').waitFor()
+
+  // Trocar disco pela estante já baixa a agulha e mantém o estado ao visitar outra seção
+  await records.tap()
+  await page.locator('#turntable[aria-pressed="true"]').waitFor()
+  await page.locator('#projects').tap()
+  await page.waitForFunction(() => location.pathname === '/projects')
+  await page.locator('#back').tap()
+  await page.locator('#turntable[aria-pressed="true"]').waitFor()
+  await deck.tap()
+  await page.locator('#turntable[aria-pressed="false"]').waitFor()
+
+  // Na tela estreita, a extremidade da silhueta além do botão ainda aciona o alvo.
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.waitForTimeout(160)
   const point = await page.locator('#gallery path').evaluate((path) => {
     const box = path.getBoundingClientRect()
     const button = path.closest('button').getBoundingClientRect()
@@ -84,6 +118,7 @@ async function touchTest() {
   assert(point, 'Esperava uma parte da silhueta além do botão')
   await page.touchscreen.tap(point.x, point.y)
   await page.locator('#gallery-film').waitFor()
+  assert.deepEqual(errors, [])
   await page.close()
 }
 
@@ -119,7 +154,7 @@ try {
   await failureTest()
   console.log('Falhas de GLB e conteúdo OK')
   await touchTest()
-  console.log('Toque na extremidade do varal OK')
+  console.log('Agulha do toca-discos e toque na extremidade do varal OK')
   await isolatedContentTest()
   console.log('Falhas independentes de conteúdo OK')
 } finally {

@@ -7,6 +7,7 @@ import type { Size, View } from '../camera/framing'
 export type SceneTarget = {
   pos: Vector3
   label: string
+  pressed?: boolean
   hitArea: Size
   project: (camera: OrthographicCamera) => string
 }
@@ -28,11 +29,12 @@ function cameraKey(camera: OrthographicCamera) {
   return `${m[0].toFixed(4)},${m[1].toFixed(4)},${m[5].toFixed(4)}`
 }
 
-/** O Html acompanha a posição e o zoom. As silhuetas só recalculam após a órbita assentar. */
+/** O Html acompanha a posição e o zoom. Durante arrasto, aguarda assentar; no teclado atualiza no ato. */
 export function SceneTargets<K extends string>({ targets, keys, view, onSelect, onHover }: Props<K>) {
   const camera = useThree((state) => state.camera) as OrthographicCamera
+  const gl = useThree((state) => state.gl)
   const syncedPose = useRef('')
-  const lastOrbit = useRef({ yaw: view.current.yaw, pitch: view.current.pitch })
+  const prevOrbit = useRef({ yaw: view.current.yaw, pitch: view.current.pitch })
   const pendingTimer = useRef<number | null>(null)
   const pathRefs = useRef<Partial<Record<K, SVGPathElement | null>>>({})
   const targetsRef = useRef(targets)
@@ -52,26 +54,29 @@ export function SceneTargets<K extends string>({ targets, keys, view, onSelect, 
       if (!outline) mounted = false
       else outline.setAttribute('d', targetsRef.current[key].project(camera))
     }
-    if (mounted) {
-      syncedPose.current = cameraKey(camera)
-      lastOrbit.current = { yaw: view.current.yaw, pitch: view.current.pitch }
-    }
-  }, [camera, keys, view])
+    if (mounted) syncedPose.current = cameraKey(camera)
+  }, [camera, keys])
 
-  useEffect(() => {
-    return () => {
-      if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current)
-    }
-  }, [])
+  const clearPending = () => {
+    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current)
+    pendingTimer.current = null
+  }
+
+  useEffect(() => clearPending, [])
 
   useFrame(() => {
     const { yaw, pitch } = view.current
-    const orbitChanged = lastOrbit.current.yaw !== yaw || lastOrbit.current.pitch !== pitch
-    if (!orbitChanged) {
-      if (cameraKey(camera) !== syncedPose.current) updateOutlines()
+    const orbitMoved = prevOrbit.current.yaw !== yaw || prevOrbit.current.pitch !== pitch
+    prevOrbit.current = { yaw, pitch }
+    if (!orbitMoved) {
+      if (pendingTimer.current === null && cameraKey(camera) !== syncedPose.current) updateOutlines()
       return
     }
-    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current)
+    clearPending()
+    if (!gl.domElement.closest('.room-view')?.hasAttribute('data-dragging')) {
+      updateOutlines()
+      return
+    }
     pendingTimer.current = window.setTimeout(() => {
       pendingTimer.current = null
       updateOutlines()
@@ -88,6 +93,7 @@ export function SceneTargets<K extends string>({ targets, keys, view, onSelect, 
           id={key}
           style={{ width: hitSize(hitArea.width), height: hitSize(hitArea.height) }}
           aria-label={label}
+          aria-pressed={targets[key].pressed}
           onClick={() => onSelect(key)}
           onPointerEnter={() => onHover?.(key)}
           onPointerLeave={() => onHover?.(null)}

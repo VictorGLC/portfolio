@@ -22,6 +22,10 @@ Cada peça pode ser aberta separadamente. A nota traz minha apresentação e con
 
 As três fotografias começam em preto e branco. Ao ampliar uma delas, a luz vermelha se dissipa e a imagem recupera contraste, nitidez e cor em 1,3 s. Na tira de filme, os três negativos dão lugar às imagens positivas ao mesmo tempo. É possível fechar a peça durante a revelação.
 
+### Toca-discos
+
+Clique ou toque no vinil para levar a agulha até os sulcos, girar o disco e iniciar a música com entrada suave. Enquanto a faixa toca, o braço avança gradualmente pelos sulcos. Acione o toca-discos novamente para suavizar o som, parar o disco e recolher o braço. Para trocar de música, clique ou toque nos discos da estante abaixo. A reprodução mantém o enquadramento da sala e continua ao visitar outras seções.
+
 ### Controles da sala
 
 | Ação | Mouse ou toque | Teclado |

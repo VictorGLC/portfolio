@@ -22,6 +22,10 @@ O ESLint restringe importações de `app` e `features` pela infraestrutura. A co
 3. O menu, os atalhos e as silhuetas enviam a mesma chave a `useNavigation`. O caminho identifica a seção. `history.state.project` e `history.state.inspect` preservam detalhes dentro dela. `useInspectionHistory` consome Escape antes do atalho global enquanto uma peça está aberta.
 4. `useCameraFlight` interpola posição, alvo e zoom a partir do progresso atual. O enquadramento também define o limite do clique externo nas superfícies frontais. O CRT usa interseção com o vidro e converte UVs em coordenadas de tela.
 
+## Toca-discos
+
+O toca-discos é uma interação local da sala. `features/turntable` identifica o braço, a cápsula, o vinil e a fileira de discos da estante na malha de equipamentos do GLB. Cada quadro parte dos vértices originais para evitar desvios. Um plano sobre a base compensa a sombra pré-calculada do braço. Enquanto a música toca (com `prefers-reduced-motion` desativado), o vinil gira a 33⅓ RPM e a agulha avança do sulco externo ao interno conforme o progresso da faixa. O áudio entra com fade no pouso, suaviza ao levantar e continua ativo entre seções; acionar os discos abaixo avança a faixa e reposiciona a agulha. Ao parar e retornar ao descanso, o conjunto deixa de solicitar quadros.
+
 ## Inspeção e recursos
 
 O CRT desenha uma textura de canvas e oferece os mesmos comandos em HTML para teclado e leitores de tela. O mural projeta as peças a partir de posições normalizadas. O varal agrupa as seis imagens em uma textura. Ao ampliar uma peça, a cena oculta o original e o HTML parte da posição projetada.

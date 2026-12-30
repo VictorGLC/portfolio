@@ -1,4 +1,4 @@
-import { Mesh, Vector3, type Object3D, type OrthographicCamera } from 'three'
+import { type Box3, Mesh, Vector3, type Object3D, type OrthographicCamera } from 'three'
 
 const GRID = 320
 const PAD = 6
@@ -10,6 +10,10 @@ const MIN_LOOP_AREA = 30
 type Point = [number, number]
 type Crossing = { to: number; x: number; y: number }
 export type TriangleFilter = (a: Vector3, b: Vector3, c: Vector3) => boolean
+export type SilhouetteOptions = {
+  fillBoxes?: readonly Box3[]
+  occlude?: { material: string; filter: TriangleFilter }
+}
 
 // Cada caso do Marching Squares (bits: TL=8, TR=4, BR=2, BL=1) lista pares de arestas [de, para]
 // com arestas 0=topo, 1=direita, 2=baixo, 3=esquerda, orientadas com o interior à esquerda.
@@ -90,11 +94,44 @@ function appendMeshPositions(mesh: Mesh, origin: Vector3, coords: number[], filt
   }
 }
 
+const BOX_TRIANGLES: readonly (readonly [number, number, number])[] = [
+  [0, 2, 1],
+  [0, 3, 2],
+  [4, 5, 6],
+  [4, 6, 7],
+  [0, 1, 5],
+  [0, 5, 4],
+  [2, 3, 7],
+  [2, 7, 6],
+  [0, 4, 7],
+  [0, 7, 3],
+  [1, 2, 6],
+  [1, 6, 5],
+]
+
+function appendBoxPositions(box: Box3, origin: Vector3, coords: number[]) {
+  const { min, max } = box
+  const corners: readonly [number, number, number][] = [
+    [min.x - origin.x, min.y - origin.y, min.z - origin.z],
+    [max.x - origin.x, min.y - origin.y, min.z - origin.z],
+    [max.x - origin.x, max.y - origin.y, min.z - origin.z],
+    [min.x - origin.x, max.y - origin.y, min.z - origin.z],
+    [min.x - origin.x, min.y - origin.y, max.z - origin.z],
+    [max.x - origin.x, min.y - origin.y, max.z - origin.z],
+    [max.x - origin.x, max.y - origin.y, max.z - origin.z],
+    [min.x - origin.x, max.y - origin.y, max.z - origin.z],
+  ]
+  for (const [ia, ib, ic] of BOX_TRIANGLES) {
+    coords.push(...corners[ia], ...corners[ib], ...corners[ic])
+  }
+}
+
 function collectPositions(
   scene: Object3D,
   material: string,
   origin: Vector3,
   filter?: TriangleFilter,
+  fillBoxes?: readonly Box3[],
 ): Float32Array {
   const coords: number[] = []
   scene.traverse((mesh) => {
@@ -102,6 +139,9 @@ function collectPositions(
       appendMeshPositions(mesh, origin, coords, filter)
     }
   })
+  if (fillBoxes) {
+    for (const box of fillBoxes) appendBoxPositions(box, origin, coords)
+  }
   return Float32Array.from(coords)
 }
 
@@ -272,10 +312,48 @@ function formatLoops(loops: Point[][], ox: number, oy: number, invScale: number)
   return parts.join(' ')
 }
 
+function traceProjectedTriangles(
+  ctx: CanvasRenderingContext2D,
+  proj: Float32Array,
+  ox: number,
+  oy: number,
+  scale: number,
+) {
+  ctx.beginPath()
+  for (let i = 0; i < proj.length; i += 6) {
+    const ax = PAD + (proj[i] - ox) * scale
+    const ay = PAD + (proj[i + 1] - oy) * scale
+    const bx = PAD + (proj[i + 2] - ox) * scale
+    const by = PAD + (proj[i + 3] - oy) * scale
+    const cx = PAD + (proj[i + 4] - ox) * scale
+    const cy = PAD + (proj[i + 5] - oy) * scale
+    ctx.moveTo(ax, ay)
+    if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) >= 0) {
+      ctx.lineTo(bx, by)
+      ctx.lineTo(cx, cy)
+    } else {
+      ctx.lineTo(cx, cy)
+      ctx.lineTo(bx, by)
+    }
+    ctx.closePath()
+  }
+}
+
 /** Projeta a silhueta exata da malha 3D via Canvas2D + Marching Squares subpixel. */
-export function silhouette(scene: Object3D, material: string, origin: Vector3, filter?: TriangleFilter) {
-  const positions = collectPositions(scene, material, origin, filter)
+export function silhouette(
+  scene: Object3D,
+  material: string,
+  origin: Vector3,
+  filter?: TriangleFilter,
+  options?: SilhouetteOptions,
+) {
+  const positions = collectPositions(scene, material, origin, filter, options?.fillBoxes)
   const proj = new Float32Array((positions.length / 3) * 2)
+  const occludePos = options?.occlude
+    ? collectPositions(scene, options.occlude.material, origin, options.occlude.filter)
+    : null
+  const occludeProj = occludePos ? new Float32Array((occludePos.length / 3) * 2) : null
+
   return (camera: OrthographicCamera) => {
     const ctx = scratchContext()
     if (!ctx || positions.length === 0) return ''
@@ -287,30 +365,21 @@ export function silhouette(scene: Object3D, material: string, origin: Vector3, f
     const oy = minY - (span - (maxY - minY)) * 0.5
 
     ctx.clearRect(0, 0, GRID, GRID)
-    ctx.beginPath()
-    for (let i = 0; i < proj.length; i += 6) {
-      const ax = PAD + (proj[i] - ox) * scale
-      const ay = PAD + (proj[i + 1] - oy) * scale
-      const bx = PAD + (proj[i + 2] - ox) * scale
-      const by = PAD + (proj[i + 3] - oy) * scale
-      const cx = PAD + (proj[i + 4] - ox) * scale
-      const cy = PAD + (proj[i + 5] - oy) * scale
-      ctx.moveTo(ax, ay)
-      if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) >= 0) {
-        ctx.lineTo(bx, by)
-        ctx.lineTo(cx, cy)
-      } else {
-        ctx.lineTo(cx, cy)
-        ctx.lineTo(bx, by)
-      }
-      ctx.closePath()
-    }
+    traceProjectedTriangles(ctx, proj, ox, oy, scale)
     ctx.fillStyle = '#fff'
     ctx.fill()
     ctx.strokeStyle = '#fff'
     ctx.lineWidth = STROKE_PX
     ctx.lineJoin = 'round'
     ctx.stroke()
+
+    if (occludePos && occludeProj && occludePos.length > 0) {
+      projectToBuffer(occludePos, camera, occludeProj)
+      ctx.globalCompositeOperation = 'destination-out'
+      traceProjectedTriangles(ctx, occludeProj, ox, oy, scale)
+      ctx.fill()
+      ctx.globalCompositeOperation = 'source-over'
+    }
 
     const { data } = ctx.getImageData(0, 0, GRID, GRID)
     return formatLoops(traceContours(buildCrossings(data)), ox, oy, 1 / scale)

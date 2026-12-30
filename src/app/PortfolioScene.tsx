@@ -15,6 +15,7 @@ import type { Data, Key } from '../content'
 import { MuralBoard } from '../features/about/MuralBoard'
 import { Gallery, dryingLine } from '../features/gallery/Gallery'
 import { Terminal } from '../features/projects/Terminal'
+import { Turntable } from '../features/turntable/Turntable'
 import type { View } from '../scene/camera/framing'
 import { useCameraFlight } from '../scene/camera/useCameraFlight'
 import { ExplorationTools } from '../scene/interaction/ExplorationTools'
@@ -43,7 +44,7 @@ type Props = {
 type RoomProps = Props & {
   view: RefObject<View>
   setHome: (home: boolean) => void
-  onHover: (key: Key | null) => void
+  onHover: HoverChannel['set']
 }
 
 function useDestinationFocus(at: string, current: Key | null) {
@@ -138,7 +139,7 @@ function Room(props: RoomProps) {
       />
 
       {home && (
-        <SceneTargets
+        <SceneTargets<Key>
           targets={targets}
           keys={line ? SECTION_KEYS : FIXED_TARGETS}
           view={view}
@@ -146,6 +147,8 @@ function Room(props: RoomProps) {
           onHover={props.onHover}
         />
       )}
+
+      <Turntable scene={scene} home={home} view={view} onHover={props.onHover} />
 
       {data.projects.length > 0 && (
         <Terminal
