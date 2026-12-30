@@ -102,6 +102,17 @@
   ul {
     margin: 0;
   }
+
+  button, a, [role='button'],
+  .target {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .target {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 @layer components {
