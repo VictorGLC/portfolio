@@ -64,7 +64,7 @@ async function noWebGLTest() {
   })
   await page.goto('/')
   await page.locator('main').waitFor({ state: 'detached' })
-  assert.match(await page.locator('#preloader').innerText(), /Revelando\.\.\. \d+%/)
+  assert.equal(await page.locator('#preloader').innerText(), 'Revelando... %')
   assert.equal(await page.locator('.fallback-hotspots').count(), 0)
   await page.close()
 }

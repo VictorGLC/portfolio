@@ -60,7 +60,7 @@ function useStartupState(hasData: boolean) {
     (muralReady ? 10 : 0)
 
   return {
-    progress: complete ? 100 : Math.min(99, progress),
+    progress: modelRatio > 0 || frameReady ? Math.min(99, progress) : undefined,
     complete,
     frameReady,
     setFrameReady,
@@ -109,7 +109,7 @@ export function App() {
   const [failure, setFailure] = useState<'webgl' | 'scene' | null>(null)
   const sceneFailed = failure === 'scene'
 
-  if (failure === 'webgl') return <Preloader progress={startup.progress} ready={false} active />
+  if (failure === 'webgl') return <Preloader ready={false} active />
 
   const fallback = sceneFailed || (current === 'about' && muralMissing)
   const error = sectionError(data, current, fallback)

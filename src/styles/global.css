@@ -103,7 +103,9 @@
     margin: 0;
   }
 
-  button, a, [role='button'],
+  button,
+  a,
+  [role='button'],
   .target {
     -webkit-tap-highlight-color: transparent;
   }

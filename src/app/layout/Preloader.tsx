@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 type PreloaderProps = {
-  progress: number
+  progress?: number
   ready: boolean
   active: boolean
 }
@@ -39,7 +39,7 @@ export function Preloader({ progress, ready, active }: PreloaderProps) {
   const [done, setDone] = useState(false)
   const reduced = prefersReducedMotion()
   const exiting = ready && active
-  const percent = useSmoothedPercent(progress, ready, active, done)
+  const percent = useSmoothedPercent(progress ?? 0, ready, active, done)
 
   useEffect(() => {
     if (!exiting || done) return
@@ -66,7 +66,7 @@ export function Preloader({ progress, ready, active }: PreloaderProps) {
       ].join(' ')}
     >
       <p className="text-center font-display text-[clamp(22px,4.2vmin,44px)] leading-none font-medium tracking-[.01em] whitespace-nowrap text-[#ededed] tabular-nums">
-        Revelando... {percent}%
+        Revelando... {progress !== undefined && percent}%
       </p>
     </div>
   )
