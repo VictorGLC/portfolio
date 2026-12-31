@@ -89,6 +89,24 @@ export function BoardIcon() {
   )
 }
 
+export function PdfIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 9V2h8l4 4v3M12 2v4h4M4 17v1h12v-1" />
+      <path d="M2 16v-5h2a1.4 1.4 0 0 1 0 2.8H2M8 11v5h1a2.5 2.5 0 0 0 0-5ZM14 16v-5h4m-4 2.5h3" />
+    </svg>
+  )
+}
+
 export function GalleryIcon() {
   return (
     <svg

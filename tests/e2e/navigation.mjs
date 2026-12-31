@@ -14,6 +14,14 @@ async function historyTest() {
   const page = await browser.newPage(options)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      console.error('CSP', event.violatedDirective, event.blockedURI)
+    })
+  })
+  page.on('console', (message) => {
+    if (message.text().startsWith('CSP ')) errors.push(message.text())
+  })
   await page.goto('/gallery?quality=low')
   assert.equal(await page.title(), 'Victor Costa')
   const film = page.locator('#gallery-film')
@@ -46,6 +54,21 @@ async function historyTest() {
   await page.close()
 }
 
+async function noWebGLTest() {
+  const page = await browser.newPage(options)
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : original.call(this, type, ...args)
+    }
+  })
+  await page.goto('/')
+  await page.locator('main').waitFor({ state: 'detached' })
+  assert.match(await page.locator('#preloader').innerText(), /Revelando\.\.\. \d+%/)
+  assert.equal(await page.locator('.fallback-hotspots').count(), 0)
+  await page.close()
+}
+
 async function failureTest() {
   const page = await browser.newPage(options)
   await page.route('**/media/models/**', (route) => route.abort())
@@ -61,7 +84,16 @@ async function failureTest() {
   await page.reload()
   await page.getByRole('alert').waitFor()
   await page.locator('#menu-toggle').click()
-  await page.locator('#site-menu').waitFor()
+  const resume = page.locator('#site-menu a[href="/curriculo.pdf"]')
+  await resume.waitFor()
+  assert.equal(await resume.getAttribute('target'), '_blank')
+  const opened = page.waitForEvent('popup')
+  await resume.click()
+  const pdf = await opened
+  await pdf.waitForURL('**/curriculo.pdf')
+  assert.equal(await pdf.evaluate(() => document.contentType), 'application/pdf')
+  await pdf.close()
+  assert.equal(await page.locator('#site-menu').count(), 0)
   await page.close()
 }
 
@@ -160,6 +192,7 @@ async function isolatedContentTest() {
 try {
   await historyTest()
   console.log('Histórico, recarga, qualidade baixa e troca de orientação OK')
+  await noWebGLTest()
   await failureTest()
   console.log('Falhas de GLB e conteúdo OK')
   await touchTest()

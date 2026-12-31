@@ -18,7 +18,9 @@ function usePortfolioContent() {
   }, [])
 
   const links = data?.about?.links.filter((link) => link.url.startsWith('https://')) ?? []
-  return { data, links }
+  const resume = data?.mural.find((item) => item.type === 'resume')?.content
+  const resumeUrl = typeof resume === 'object' && 'pdfUrl' in resume ? resume.pdfUrl : undefined
+  return { data, links, resumeUrl, muralMissing: data?.mural.length === 0 }
 }
 
 function sectionError(data: Data | undefined, current: Key | null, fallback: boolean) {
@@ -79,7 +81,10 @@ function StagePoster({ hidden, error }: { hidden: boolean; error: string | null 
         src="/media/room/diorama.webp?layout=mural-1"
       />
       {error && (
-        <p role="alert" className="absolute inset-0 z-10 grid place-items-center bg-background/90 p-4 text-center">
+        <p
+          role="alert"
+          className="absolute inset-0 z-10 grid place-items-center bg-background/90 p-4 text-center"
+        >
           {error}
         </p>
       )}
@@ -87,28 +92,40 @@ function StagePoster({ hidden, error }: { hidden: boolean; error: string | null 
   )
 }
 
+/** Só testa o WebGL após uma falha, evitando criar um contexto extra na abertura normal. */
+function sceneFailure() {
+  const context = document.createElement('canvas').getContext('webgl2')
+  if (!context) return 'webgl'
+  context.getExtension('WEBGL_lose_context')?.loseContext()
+  return 'scene'
+}
+
 export function App() {
-  const { data, links } = usePortfolioContent()
+  const { data, links, resumeUrl, muralMissing } = usePortfolioContent()
   const navigation = useNavigation()
   const { current, selected, select, navigate } = navigation
   const initialHome = useRef(!current).current
   const startup = useStartupState(Boolean(data))
-  const [webglFailed, setWebglFailed] = useState(false)
-  const fallback = webglFailed || (current === 'about' && data?.mural.length === 0)
+  const [failure, setFailure] = useState<'webgl' | 'scene' | null>(null)
+  const sceneFailed = failure === 'scene'
+
+  if (failure === 'webgl') return <Preloader progress={startup.progress} ready={false} active />
+
+  const fallback = sceneFailed || (current === 'about' && muralMissing)
   const error = sectionError(data, current, fallback)
 
   return (
     <>
-      <Preloader progress={startup.progress} ready={startup.complete} active={!webglFailed} />
+      <Preloader progress={startup.progress} ready={startup.complete} active={!sceneFailed} />
       <main className="grid h-dvh grid-rows-[auto_minmax(0,1fr)_clamp(44px,7vh,60px)] bg-background [@media(max-height:420px)]:grid-rows-[auto_minmax(0,1fr)_40px]">
-        <Header navigation={navigation} links={links} showGallery={!webglFailed} />
+        <Header navigation={navigation} links={links} resumeUrl={resumeUrl} showGallery={!sceneFailed} />
         <section
           className="stage relative isolate mx-[clamp(4px,1.5vw,24px)] min-h-0"
           aria-label="Laboratório fotográfico"
         >
-          <StagePoster hidden={startup.frameReady && !webglFailed} error={error} />
-          {data && !webglFailed && (
-            <Guard onFail={() => setWebglFailed(true)}>
+          <StagePoster hidden={startup.frameReady && !sceneFailed} error={error} />
+          {data && !sceneFailed && (
+            <Guard onFail={() => setFailure(sceneFailure())}>
               <Suspense fallback={null}>
                 <PortfolioScene
                   data={data}

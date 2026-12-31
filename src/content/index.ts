@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 import { MuralSchema, type MuralItem } from './mural'
 
 export { isMuralNoteContent } from './mural'

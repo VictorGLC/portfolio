@@ -9,6 +9,17 @@ import { LOW_QUALITY, probe, RESOLUTION } from './probe'
 const ROOM_URL = `/media/models/room-${RESOLUTION}.glb?layout=mural-1`
 const EXPECTED_MODEL_BYTES = LOW_QUALITY ? 1_269_604 : 2_591_380
 
+/** O worker do Basis precisa de compilação dinâmica. A permissão fica restrita a ele. */
+class RoomTextureLoader extends KTX2Loader {
+  override async init() {
+    await super.init()
+    if (this.workerSourceURL.startsWith('blob:')) {
+      URL.revokeObjectURL(this.workerSourceURL)
+      this.workerSourceURL = '/basis/worker.js'
+    }
+  }
+}
+
 class RoomLoader extends GLTFLoader {
   constructor() {
     super(new LoadingManager())
@@ -55,7 +66,7 @@ export function useRoomModel(onProgress?: (ratio: number) => void) {
     RoomLoader,
     ROOM_URL,
     (loader) => {
-      const basis = new KTX2Loader().setTranscoderPath('/basis/').detectSupport(renderer)
+      const basis = new RoomTextureLoader().setTranscoderPath('/basis/').detectSupport(renderer)
       loader.setKTX2Loader(basis)
       loader.manager.onLoad = () => {
         if (basis.transcoderPending) basis.dispose()

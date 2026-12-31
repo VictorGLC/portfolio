@@ -8,11 +8,12 @@ import {
   LinkedInIcon,
   MenuIcon,
   MonitorIcon,
+  PdfIcon,
 } from '../../shared/icons'
 import { sections } from '../navigation/routes'
 import type { Navigation } from '../navigation/useNavigation'
 
-type HeaderProps = { navigation: Navigation; links: Link[]; showGallery: boolean }
+type HeaderProps = { navigation: Navigation; links: Link[]; resumeUrl?: string; showGallery: boolean }
 const brand =
   'inline-flex items-center min-h-[44px] font-display text-[18px] font-medium tracking-[.01em] text-[#ededed]'
 
@@ -61,7 +62,7 @@ export function Header(props: HeaderProps) {
   )
 }
 
-function NavigationMenu({ navigation, links, showGallery }: HeaderProps) {
+function NavigationMenu({ navigation, links, resumeUrl, showGallery }: HeaderProps) {
   const { current, navigate, menuOpen, setMenuOpen, menuRef, toggleRef } = navigation
   const items: { key: Key | null; label: string }[] = [
     { key: null, label: 'Início' },
@@ -90,7 +91,7 @@ function NavigationMenu({ navigation, links, showGallery }: HeaderProps) {
         <div
           ref={menuRef}
           id="site-menu"
-          className="menu-drawer absolute top-[calc(100%+8px)] left-0 z-40 grid min-w-[208px] animate-[appear_0.16s_ease-out] gap-[6px] rounded-[12px] border border-solid border-[#262626] bg-[#141414] p-[6px] text-[#ededed] motion-reduce:animate-none"
+          className="menu-drawer absolute top-[calc(100%+8px)] left-0 z-40 grid max-h-[calc(100dvh-84px)] min-w-[208px] animate-[appear_0.16s_ease-out] gap-[6px] overflow-y-auto rounded-[12px] border border-solid border-[#262626] bg-[#141414] p-[6px] text-[#ededed] motion-reduce:animate-none"
           role="region"
           aria-label="Navegação principal"
         >
@@ -107,6 +108,20 @@ function NavigationMenu({ navigation, links, showGallery }: HeaderProps) {
                 <span>{item.label}</span>
               </button>
             ))}
+            {resumeUrl && (
+              <ExternalLink
+                className="menu-item"
+                href={resumeUrl}
+                aria-label="Currículo (PDF, abre em nova aba)"
+                onClick={() => {
+                  setMenuOpen(false)
+                  toggleRef.current?.focus()
+                }}
+              >
+                <PdfIcon />
+                <span>Currículo</span>
+              </ExternalLink>
+            )}
           </nav>
           {links.length > 0 && (
             <div
