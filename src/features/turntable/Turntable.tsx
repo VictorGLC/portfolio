@@ -6,7 +6,7 @@ import { SceneTargets } from '../../scene/interaction/SceneTargets'
 import { silhouette } from '../../scene/interaction/silhouette'
 import { createArmShadow } from './armShadow'
 import { bindTonearm, type DeckPoseOptions } from './tonearm'
-import { createVinylAudio } from './vinylAudio'
+import { createVinylAudio, SONGS, type Song } from './vinylAudio'
 
 const KEYS = ['records', 'turntable'] as const
 type TargetKey = (typeof KEYS)[number]
@@ -28,6 +28,7 @@ const RACK_TOP = new Box3(new Vector3(0.7, 0.48, -1.5), new Vector3(1.48, 0.55, 
 const RACK_RIGHT = new Box3(new Vector3(1.418, 0.06, -1.49), new Vector3(1.46, 0.51, -0.98))
 
 type Props = {
+  onSongChange: (song: Song | null) => void
   scene: Object3D
   home: boolean
   view: RefObject<View>
@@ -160,7 +161,7 @@ function startDiscChange(
   arm.started = now
 }
 
-function useTurntableDeck(scene: Object3D) {
+function useTurntableDeck(scene: Object3D, onSongChange: Props['onSongChange']) {
   const armPose = useMemo(() => bindTonearm(scene), [scene])
   const shadow = useMemo(createArmShadow, [])
   const invalidate = useThree((state) => state.invalidate)
@@ -180,7 +181,14 @@ function useTurntableDeck(scene: Object3D) {
 
   const move = (progress: number, opts?: DeckPoseOptions) => shadow.rotate(armPose?.(progress, opts) ?? 0)
   const changeDiscRef = useRef<() => void>(() => {})
-  const audio = useMemo(() => createVinylAudio({ onTrackEnd: () => changeDiscRef.current() }), [])
+  const audio = useMemo(
+    () =>
+      createVinylAudio({
+        onTrackEnd: () => changeDiscRef.current(),
+        onPlaying: (index) => onSongChange(index === null ? null : SONGS[index]),
+      }),
+    [onSongChange],
+  )
 
   function changeDisc() {
     startDiscChange(motion.current, audio, move)
@@ -231,8 +239,8 @@ function inRackOccluder(a: Vector3, b: Vector3, c: Vector3) {
   )
 }
 
-export function Turntable({ scene, home, view, onHover }: Props) {
-  const { available, lowered, toggle, changeDisc, shadow } = useTurntableDeck(scene)
+export function Turntable({ scene, home, view, onHover, onSongChange }: Props) {
+  const { available, lowered, toggle, changeDisc, shadow } = useTurntableDeck(scene, onSongChange)
   const projectDeck = useMemo(
     () => silhouette(scene, 'Bake_equipamentos', DECK_ORIGIN, inside(DECK_BOX)),
     [scene],

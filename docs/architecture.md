@@ -24,7 +24,7 @@ O ESLint restringe importações de `app` e `features` pela infraestrutura. A co
 
 ## Toca-discos
 
-O toca-discos é uma interação local da sala. `features/turntable` identifica o braço, a cápsula, o vinil e a fileira de discos da estante na malha de equipamentos do GLB. Cada quadro parte dos vértices originais para evitar desvios. Um plano sobre a base compensa a sombra pré-calculada do braço. Enquanto a música toca (com `prefers-reduced-motion` desativado), o vinil gira a 33⅓ RPM e a agulha avança do sulco externo ao interno conforme o progresso da faixa. O áudio entra com fade no pouso, suaviza ao levantar e continua ativo entre seções; acionar os discos abaixo avança a faixa e reposiciona a agulha. Ao parar e retornar ao descanso, o conjunto deixa de solicitar quadros.
+A cena exibe o título e o autor por 2,5 segundos a cada início de faixa. O motor de áudio usa a ordem de SONGS para associar cada MP3 ao título e ao autor. A troca de faixa reinicia o temporizador. Levantar a agulha ou desmontar a cena cancela o aviso. `features/turntable` identifica o braço, a cápsula, o vinil e a fileira de discos da estante na malha de equipamentos do GLB. Cada quadro parte dos vértices originais para evitar desvios. Um plano sobre a base compensa a sombra pré-calculada do braço. Enquanto a música toca (com `prefers-reduced-motion` desativado), o vinil gira a 33⅓ RPM e a agulha avança do sulco externo ao interno conforme o progresso da faixa. O áudio entra com fade no pouso, suaviza ao levantar e continua ativo entre seções; acionar os discos abaixo avança a faixa e reposiciona a agulha. Ao parar e retornar ao descanso, o conjunto deixa de solicitar quadros.
 
 ## Inspeção e recursos
 

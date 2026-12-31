@@ -1,9 +1,15 @@
+export type Song = { title: string; artist: string }
+
 export const SONGS = [
-  '/media/songs/Kevin%20MacLeod%20-%20Night%20on%20the%20Docks%20-%20Sax.mp3',
-  '/media/songs/HoliznaCC0%20-%20Lost%20In%20The%20City.mp3',
-  '/media/songs/Lucien%20Kemper%20x%20Fachhochschule%20Dortmund%20-%20Fragile.mp3',
-  '/media/songs/HoliznaCC0%20-%20Creepy%20Piano%201.mp3',
+  { title: 'Night on the Docks - Sax', artist: 'Kevin MacLeod' },
+  { title: 'Lost In The City', artist: 'HoliznaCC0' },
+  { title: 'Fragile', artist: 'Lucien Kemper x Fachhochschule Dortmund' },
+  { title: 'Creepy Piano 1', artist: 'HoliznaCC0' },
 ] as const
+
+const trackUrls = SONGS.map(
+  ({ artist, title }) => '/media/songs/' + encodeURIComponent(artist + ' - ' + title + '.mp3'),
+)
 
 export const DEFAULT_VOLUME = 0.38
 export const FADE_IN_MS = 340
@@ -115,6 +121,7 @@ export type VinylAudioOptions = {
   createAudio?: () => AudioElementLike
   useWebAudio?: boolean
   onTrackEnd?: () => void
+  onPlaying?: (index: number | null) => void
 }
 
 type EngineState = {
@@ -122,6 +129,7 @@ type EngineState = {
   createAudio: () => AudioElementLike
   useWebAudio: boolean
   onTrackEnd?: () => void
+  onPlaying?: (index: number | null) => void
   timer: ReturnType<typeof createPendingTimer>
   audio: AudioElementLike | null
   channel: GainChannel | null
@@ -141,7 +149,13 @@ function syncTrack(state: EngineState, el: AudioElementLike) {
 
 function startFadeIn(state: EngineState, el: AudioElementLike) {
   state.channel?.rampTo(0, 0)
-  void el.play().catch(() => {})
+  const index = state.loadedIndex
+  void el
+    .play()
+    .then(() => {
+      if (state.engaged && state.audio === el && state.loadedIndex === index) state.onPlaying?.(index)
+    })
+    .catch(() => {})
   state.channel?.rampTo(DEFAULT_VOLUME, FADE_IN_MS)
 }
 
@@ -164,7 +178,10 @@ function landTrack(state: EngineState) {
   if (state.loadedIndex !== state.trackIndex && !el.paused) el.pause()
   syncTrack(state, el)
   if (el.paused) startFadeIn(state, el)
-  else state.channel?.rampTo(DEFAULT_VOLUME, FADE_IN_MS)
+  else {
+    state.channel?.rampTo(DEFAULT_VOLUME, FADE_IN_MS)
+    state.onPlaying?.(state.loadedIndex)
+  }
 }
 
 function unlockTrack(state: EngineState) {
@@ -204,10 +221,11 @@ function crossfadeTrack(state: EngineState) {
  */
 export function createVinylAudio(options: VinylAudioOptions = {}) {
   const state: EngineState = {
-    tracks: options.tracks ?? SONGS,
+    tracks: options.tracks ?? trackUrls,
     createAudio: options.createAudio ?? (() => new Audio()),
     useWebAudio: options.useWebAudio ?? true,
     onTrackEnd: options.onTrackEnd,
+    onPlaying: options.onPlaying,
     timer: createPendingTimer(),
     audio: null,
     channel: null,
@@ -237,6 +255,7 @@ export function createVinylAudio(options: VinylAudioOptions = {}) {
     land: () => landTrack(state),
     lift() {
       state.engaged = false
+      state.onPlaying?.(null)
       if (!state.audio) return
       const el = state.audio
       state.channel?.rampTo(0, FADE_OUT_MS)

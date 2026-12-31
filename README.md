@@ -24,7 +24,7 @@ As três fotografias começam em preto e branco. Ao ampliar uma delas, a luz ver
 
 ### Toca-discos
 
-Clique ou toque no vinil para levar a agulha até os sulcos, girar o disco e iniciar a música com entrada suave. Enquanto a faixa toca, o braço avança gradualmente pelos sulcos. Acione o toca-discos novamente para suavizar o som, parar o disco e recolher o braço. Para trocar de música, clique ou toque nos discos da estante abaixo. A reprodução mantém o enquadramento da sala e continua ao visitar outras seções.
+Clique ou toque no vinil para levar a agulha até os sulcos, girar o disco e iniciar a música. Para trocar de música, clique ou toque nos discos da estante abaixo. Ao iniciar ou trocar a faixa, o título e o autor aparecem por 2,5 segundos no canto inferior esquerdo da cena. Consulte os [créditos e as licenças](public/media/songs/creditos.txt).
 
 ### Controles da sala
 

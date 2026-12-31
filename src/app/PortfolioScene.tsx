@@ -15,6 +15,7 @@ import type { Data, Key } from '../content'
 import { MuralBoard } from '../features/about/MuralBoard'
 import { Gallery, dryingLine } from '../features/gallery/Gallery'
 import { Terminal } from '../features/projects/Terminal'
+import type { Song } from '../features/turntable/vinylAudio'
 import { Turntable } from '../features/turntable/Turntable'
 import type { View } from '../scene/camera/framing'
 import { useCameraFlight } from '../scene/camera/useCameraFlight'
@@ -42,6 +43,7 @@ type Props = {
 }
 
 type RoomProps = Props & {
+  onSongChange: (song: Song | null) => void
   view: RefObject<View>
   setHome: (home: boolean) => void
   onHover: HoverChannel['set']
@@ -90,8 +92,8 @@ function useGalleryReady(hasPrints: boolean, onGalleryReady?: () => void) {
 }
 
 function Room(props: RoomProps) {
-  const { data, current, setCurrent, view, selected, select, onProgress, onGalleryReady, onMuralReady } =
-    props
+  const { data, current, setCurrent, view, selected, select, onHover, onSongChange } = props
+  const { onProgress, onGalleryReady, onMuralReady } = props
   const scene = useRoomModel(onProgress)
   const size = useThree((state) => state.size)
   const anchors = useMemo(() => sectionAnchors(scene), [scene])
@@ -144,11 +146,11 @@ function Room(props: RoomProps) {
           keys={line ? SECTION_KEYS : FIXED_TARGETS}
           view={view}
           onSelect={setCurrent}
-          onHover={props.onHover}
+          onHover={onHover}
         />
       )}
 
-      <Turntable scene={scene} home={home} view={view} onHover={props.onHover} />
+      <Turntable scene={scene} home={home} view={view} onHover={onHover} onSongChange={onSongChange} />
 
       {data.projects.length > 0 && (
         <Terminal
@@ -175,7 +177,18 @@ function Room(props: RoomProps) {
   )
 }
 
+function useSongNotice() {
+  const [song, setSong] = useState<Song | null>(null)
+  useEffect(() => {
+    if (!song) return
+    const timer = window.setTimeout(() => setSong(null), 2500)
+    return () => window.clearTimeout(timer)
+  }, [song])
+  return { song, setSong }
+}
+
 export default function PortfolioScene(props: Props) {
+  const { song, setSong } = useSongNotice()
   const [home, setHome] = useState(false)
   const hoverRef = useRef<HoverChannel | null>(null)
   if (!hoverRef.current) hoverRef.current = createHoverChannel()
@@ -188,6 +201,18 @@ export default function PortfolioScene(props: Props) {
 
   return (
     <>
+      <div
+        role="status"
+        aria-atomic="true"
+        className="pointer-events-none absolute bottom-4 left-2 z-20 max-w-[calc(100%-1rem)] font-display text-[13px] leading-snug text-shadow-md touch-layout:bottom-[calc(70px+env(safe-area-inset-bottom))]"
+      >
+        {song && (
+          <>
+            <div className="text-foreground">{song.title}</div>
+            <div className="text-muted">{song.artist}</div>
+          </>
+        )}
+      </div>
       <StagePlaque channel={hoverChannel} visible={enabled} />
       <div
         ref={surface}
@@ -208,7 +233,13 @@ export default function PortfolioScene(props: Props) {
         >
           <color attach="background" args={['#080808']} />
           <Suspense fallback={null}>
-            <Room {...props} view={view} setHome={setHome} onHover={hoverChannel.set} />
+            <Room
+              {...props}
+              onSongChange={setSong}
+              view={view}
+              setHome={setHome}
+              onHover={hoverChannel.set}
+            />
           </Suspense>
         </Canvas>
       </div>

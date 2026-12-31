@@ -88,13 +88,22 @@ async function touchTest() {
 
   await deck.tap()
   await page.locator('#turntable[aria-pressed="true"]').waitFor()
+  const credits = page.locator('main .stage [role=status]')
+  await credits.filter({ hasText: 'Night on the Docks - Sax' }).waitFor()
+  assert.match(await credits.innerText(), /Kevin MacLeod/)
+  assert.match(await page.locator('footer').innerText(), /Victor Costa/)
+  await credits.waitFor({ state: 'hidden', timeout: 3500 })
+  assert.equal(await deck.getAttribute('aria-pressed'), 'true')
   assert.equal(new URL(page.url()).pathname, '/')
   await deck.press('Enter')
   await page.locator('#turntable[aria-pressed="false"]').waitFor()
+  await credits.waitFor({ state: 'hidden' })
 
   // Trocar disco pela estante já baixa a agulha e mantém o estado ao visitar outra seção
-  await records.tap()
+  await records.tap({ position: { x: recordsBox.width / 2, y: recordsBox.height * 0.8 } })
   await page.locator('#turntable[aria-pressed="true"]').waitFor()
+  await credits.filter({ hasText: 'Lost In The City' }).waitFor()
+  assert.match(await credits.innerText(), /HoliznaCC0/)
   await page.locator('#projects').tap()
   await page.waitForFunction(() => location.pathname === '/projects')
   await page.locator('#back').tap()
